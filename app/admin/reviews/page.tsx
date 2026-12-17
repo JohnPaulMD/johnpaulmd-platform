@@ -1,11 +1,7 @@
+
 "use client";
 
-import {
-  FormEvent,
-  useEffect,
-  useState,
-} from "react";
-
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -20,10 +16,7 @@ import {
 
 import {
   Check,
-  CheckCircle2,
-  Clipboard,
   Edit,
-  Link2,
   MessageSquare,
   Star,
   Trash2,
@@ -32,82 +25,30 @@ import {
 
 import { db } from "@/lib/firebase";
 
-import { createReviewInvitation } from "@/services/reviewInvitations/createReviewInvitation";
-
 interface ReviewItem {
   id: string;
-
   name: string;
-
   role: string;
-
   universityOrganisation: string;
-
   review: string;
-
   rating: number;
-
   image: string;
-
   month: string;
-
   year: number;
-
   featured: boolean;
-
-  status:
-    | "Pending"
-    | "Published"
-    | "Rejected";
+  status: "Pending" | "Published" | "Rejected";
 }
 
 export default function AdminReviewsPage() {
   const router = useRouter();
 
-  const [reviews, setReviews] =
-    useState<ReviewItem[]>([]);
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [processingId, setProcessingId] = useState<string | null>(null);
 
-  const [loading, setLoading] =
-    useState(true);
-
-  const [processingId, setProcessingId] =
-    useState<string | null>(null);
-
-  const [activeFilter, setActiveFilter] =
-    useState<
-      | "All"
-      | "Pending"
-      | "Published"
-      | "Rejected"
-    >("All");
-
-  /*
-   * REVIEW INVITATION
-   */
-
-  const [clientName, setClientName] =
-    useState("");
-
-  const [clientEmail, setClientEmail] =
-    useState("");
-
-  const [
-    generatingInvitation,
-    setGeneratingInvitation,
-  ] = useState(false);
-
-  const [
-    generatedLink,
-    setGeneratedLink,
-  ] = useState("");
-
-  const [
-    invitationError,
-    setInvitationError,
-  ] = useState("");
-
-  const [copied, setCopied] =
-    useState(false);
+  const [activeFilter, setActiveFilter] = useState<
+    "All" | "Pending" | "Published" | "Rejected"
+  >("All");
 
   async function loadReviews() {
     try {
@@ -115,196 +56,40 @@ export default function AdminReviewsPage() {
 
       const reviewsQuery = query(
         collection(db, "reviews"),
-        orderBy(
-          "submittedAt",
-          "desc"
-        )
+        orderBy("submittedAt", "desc")
       );
 
-      const snapshot =
-        await getDocs(
-          reviewsQuery
-        );
+      const snapshot = await getDocs(reviewsQuery);
 
-      const items: ReviewItem[] =
-        snapshot.docs.map(
-          (document) => {
-            const data =
-              document.data();
+      const items: ReviewItem[] = snapshot.docs.map((document) => {
+        const data = document.data();
 
-            return {
-              id:
-                document.id,
-
-              name:
-                data.name ||
-                "Unnamed Client",
-
-              role:
-                data.role || "",
-
-              universityOrganisation:
-                data.universityOrganisation ||
-                "",
-
-              review:
-                data.review || "",
-
-              rating:
-                Number(
-                  data.rating || 0
-                ),
-
-              image:
-                data.image || "",
-
-              month:
-                data.month || "",
-
-              year:
-                Number(
-                  data.year || 0
-                ),
-
-              featured:
-                Boolean(
-                  data.featured
-                ),
-
-              status:
-                data.status ||
-                "Pending",
-            };
-          }
-        );
+        return {
+          id: document.id,
+          name: data.name || "Unnamed Client",
+          role: data.role || "",
+          universityOrganisation: data.universityOrganisation || "",
+          review: data.review || "",
+          rating: Number(data.rating || 0),
+          image: data.image || "",
+          month: data.month || "",
+          year: Number(data.year || 0),
+          featured: Boolean(data.featured),
+          status: data.status || "Pending",
+        };
+      });
 
       setReviews(items);
     } catch (error) {
-      console.error(
-        "Failed to load reviews:",
-        error
-      );
+      console.error("Failed to load reviews:", error);
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    void Promise.resolve().then(
-      loadReviews
-    );
+    void loadReviews();
   }, []);
-
-  /*
-   * GENERATE REVIEW INVITATION
-   */
-
-  async function handleGenerateInvitation(
-    event: FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
-
-    if (!clientName.trim()) {
-      setInvitationError(
-        "Please enter the client's name."
-      );
-
-      return;
-    }
-
-    try {
-      setGeneratingInvitation(true);
-
-      setInvitationError("");
-
-      setGeneratedLink("");
-
-      setCopied(false);
-
-      const invitation =
-        await createReviewInvitation({
-          clientName:
-            clientName.trim(),
-
-          clientEmail:
-            clientEmail.trim(),
-        });
-
-      const configuredSiteUrl =
-        process.env
-          .NEXT_PUBLIC_SITE_URL;
-
-      const siteUrl =
-        configuredSiteUrl
-          ? configuredSiteUrl.replace(
-              /\/$/,
-              ""
-            )
-          : window.location.origin;
-
-      const reviewLink =
-        `${siteUrl}/review/submit/${invitation.token}`;
-
-      setGeneratedLink(
-        reviewLink
-      );
-    } catch (error) {
-      console.error(
-        "Failed to create review invitation:",
-        error
-      );
-
-      setInvitationError(
-        "We couldn't generate the review link. Please try again."
-      );
-    } finally {
-      setGeneratingInvitation(
-        false
-      );
-    }
-  }
-
-  async function handleCopyLink() {
-    if (!generatedLink) {
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(
-        generatedLink
-      );
-
-      setCopied(true);
-
-      window.setTimeout(
-        () => {
-          setCopied(false);
-        },
-        2500
-      );
-    } catch (error) {
-      console.error(
-        "Failed to copy review link:",
-        error
-      );
-
-      setInvitationError(
-        "The link was generated, but it could not be copied automatically. Please copy it manually."
-      );
-    }
-  }
-
-  function resetInvitationForm() {
-    setClientName("");
-
-    setClientEmail("");
-
-    setGeneratedLink("");
-
-    setInvitationError("");
-
-    setCopied(false);
-  }
 
   /*
    * REVIEW MODERATION
@@ -312,50 +97,31 @@ export default function AdminReviewsPage() {
 
   async function changeStatus(
     id: string,
-    status:
-      | "Pending"
-      | "Published"
-      | "Rejected"
+    status: "Pending" | "Published" | "Rejected"
   ) {
     try {
       setProcessingId(id);
 
-      await updateDoc(
-        doc(
-          db,
-          "reviews",
-          id
-        ),
-        {
-          status,
-        }
-      );
+      await updateDoc(doc(db, "reviews", id), {
+        status,
+      });
 
-      setReviews(
-        (currentReviews) =>
-          currentReviews.map(
-            (item) =>
-              item.id === id
-                ? {
-                    ...item,
-                    status,
-                  }
-                : item
-          )
+      setReviews((currentReviews) =>
+        currentReviews.map((item) =>
+          item.id === id ? { ...item, status } : item
+        )
       );
     } catch (error) {
-      console.error(
-        "Failed to update review status:",
-        error
-      );
-
-      alert(
-        "Failed to update review."
-      );
+      console.error("Failed to update review status:", error);
+      alert("Failed to update review.");
     } finally {
       setProcessingId(null);
     }
   }
+
+  /*
+   * FEATURE / UNFEATURE REVIEW
+   */
 
   async function toggleFeatured(
     id: string,
@@ -364,415 +130,138 @@ export default function AdminReviewsPage() {
     try {
       setProcessingId(id);
 
-      const newFeatured =
-        !currentFeatured;
+      const newFeatured = !currentFeatured;
 
-      await updateDoc(
-        doc(
-          db,
-          "reviews",
-          id
-        ),
-        {
-          featured:
-            newFeatured,
-        }
-      );
+      await updateDoc(doc(db, "reviews", id), {
+        featured: newFeatured,
+      });
 
-      setReviews(
-        (currentReviews) =>
-          currentReviews.map(
-            (item) =>
-              item.id === id
-                ? {
-                    ...item,
-                    featured:
-                      newFeatured,
-                  }
-                : item
-          )
+      setReviews((currentReviews) =>
+        currentReviews.map((item) =>
+          item.id === id
+            ? { ...item, featured: newFeatured }
+            : item
+        )
       );
     } catch (error) {
-      console.error(
-        "Failed to update featured status:",
-        error
-      );
-
-      alert(
-        "Failed to update featured status."
-      );
+      console.error("Failed to update featured status:", error);
+      alert("Failed to update featured status.");
     } finally {
       setProcessingId(null);
     }
   }
 
-  async function handleDelete(
-    id: string,
-    name: string
-  ) {
-    const confirmed =
-      window.confirm(
-        `Are you sure you want to permanently delete the review from "${name}"?`
-      );
+  /*
+   * DELETE REVIEW
+   */
 
-    if (!confirmed) {
-      return;
-    }
+  async function handleDelete(id: string, name: string) {
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete the review from "${name}"?`
+    );
+
+    if (!confirmed) return;
 
     try {
       setProcessingId(id);
 
-      await deleteDoc(
-        doc(
-          db,
-          "reviews",
-          id
-        )
-      );
+      await deleteDoc(doc(db, "reviews", id));
 
-      setReviews(
-        (currentReviews) =>
-          currentReviews.filter(
-            (item) =>
-              item.id !== id
-          )
+      setReviews((currentReviews) =>
+        currentReviews.filter((item) => item.id !== id)
       );
     } catch (error) {
-      console.error(
-        "Failed to delete review:",
-        error
-      );
-
-      alert(
-        "Failed to delete review."
-      );
+      console.error("Failed to delete review:", error);
+      alert("Failed to delete review.");
     } finally {
       setProcessingId(null);
     }
   }
 
-  const pendingCount =
-    reviews.filter(
-      (item) =>
-        item.status === "Pending"
-    ).length;
+  /*
+   * REVIEW STATISTICS
+   */
 
-  const publishedCount =
-    reviews.filter(
-      (item) =>
-        item.status === "Published"
-    ).length;
+  const pendingCount = reviews.filter(
+    (item) => item.status === "Pending"
+  ).length;
 
-  const rejectedCount =
-    reviews.filter(
-      (item) =>
-        item.status === "Rejected"
-    ).length;
+  const publishedCount = reviews.filter(
+    (item) => item.status === "Published"
+  ).length;
+
+  const rejectedCount = reviews.filter(
+    (item) => item.status === "Rejected"
+  ).length;
+
+  const featuredCount = reviews.filter(
+    (item) => item.status === "Published" && item.featured
+  ).length;
 
   const filteredReviews =
     activeFilter === "All"
       ? reviews
-      : reviews.filter(
-          (item) =>
-            item.status ===
-            activeFilter
-        );
+      : reviews.filter((item) => item.status === activeFilter);
 
   return (
     <div className="space-y-8">
-
       {/* HEADER */}
 
       <div>
-
         <h1 className="text-4xl font-bold text-[#071A3D]">
           Reviews
         </h1>
 
         <p className="mt-2 text-gray-500">
-          Generate private client review links and manage testimonials submitted through your website.
+          Manage testimonials submitted through your website.
         </p>
-
       </div>
-
-      {/* REVIEW INVITATION GENERATOR */}
-
-      <section className="overflow-hidden rounded-3xl bg-white shadow-sm">
-
-        <div className="border-b border-gray-100 p-6 md:p-8">
-
-          <div className="flex items-start gap-4">
-
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#071A3D]/10 text-[#071A3D]">
-
-              <Link2
-                size={24}
-              />
-
-            </div>
-
-            <div>
-
-              <h2 className="text-2xl font-bold text-[#071A3D]">
-                Generate Client Review Link
-              </h2>
-
-              <p className="mt-2 max-w-2xl leading-7 text-gray-500">
-                Create a private, unique review link for a client.
-                Each invitation can be used once.
-              </p>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        <div className="p-6 md:p-8">
-
-          <form
-            onSubmit={
-              handleGenerateInvitation
-            }
-          >
-
-            <div className="grid gap-6 lg:grid-cols-2">
-
-              {/* CLIENT NAME */}
-
-              <div>
-
-                <label
-                  htmlFor="clientName"
-                  className="mb-2 block text-sm font-bold text-[#071A3D]"
-                >
-                  Client Name *
-                </label>
-
-                <input
-                  id="clientName"
-                  type="text"
-                  value={clientName}
-                  onChange={(event) => {
-                    setClientName(
-                      event.target.value
-                    );
-
-                    if (
-                      invitationError
-                    ) {
-                      setInvitationError(
-                        ""
-                      );
-                    }
-                  }}
-                  placeholder="Enter client's full name"
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-[#071A3D] focus:ring-2 focus:ring-[#071A3D]/10"
-                />
-
-              </div>
-
-              {/* CLIENT EMAIL */}
-
-              <div>
-
-                <label
-                  htmlFor="clientEmail"
-                  className="mb-2 block text-sm font-bold text-[#071A3D]"
-                >
-                  Client Email
-                  <span className="ml-1 font-normal text-gray-400">
-                    (optional)
-                  </span>
-                </label>
-
-                <input
-                  id="clientEmail"
-                  type="email"
-                  value={clientEmail}
-                  onChange={(event) =>
-                    setClientEmail(
-                      event.target.value
-                    )
-                  }
-                  placeholder="client@example.com"
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-[#071A3D] focus:ring-2 focus:ring-[#071A3D]/10"
-                />
-
-              </div>
-
-            </div>
-
-            {invitationError && (
-
-              <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
-                {invitationError}
-              </div>
-
-            )}
-
-            <div className="mt-6">
-
-              <button
-                type="submit"
-                disabled={
-                  generatingInvitation
-                }
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#071A3D] px-6 py-3 font-semibold text-white transition hover:bg-[#0A2557] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-
-                <Link2
-                  size={18}
-                />
-
-                {generatingInvitation
-                  ? "Generating Link..."
-                  : "Generate Review Link"}
-
-              </button>
-
-            </div>
-
-          </form>
-
-          {/* GENERATED LINK */}
-
-          {generatedLink && (
-
-            <div className="mt-8 rounded-2xl border border-green-200 bg-green-50 p-5 md:p-6">
-
-              <div className="flex items-start gap-3">
-
-                <CheckCircle2
-                  size={22}
-                  className="mt-0.5 shrink-0 text-green-600"
-                />
-
-                <div className="min-w-0 flex-1">
-
-                  <h3 className="font-bold text-green-800">
-                    Review invitation created
-                  </h3>
-
-                  <p className="mt-1 text-sm leading-6 text-green-700">
-                    Send this private link to the client.
-                    Once they submit their review, this invitation will be marked as used.
-                  </p>
-
-                </div>
-
-              </div>
-
-              <div className="mt-5 flex flex-col gap-3 lg:flex-row">
-
-                <input
-                  type="text"
-                  readOnly
-                  value={
-                    generatedLink
-                  }
-                  onFocus={(event) =>
-                    event.currentTarget.select()
-                  }
-                  className="min-w-0 flex-1 rounded-xl border border-green-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none"
-                />
-
-                <button
-                  type="button"
-                  onClick={
-                    handleCopyLink
-                  }
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-800"
-                >
-
-                  {copied ? (
-                    <>
-                      <Check
-                        size={18}
-                      />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Clipboard
-                        size={18}
-                      />
-                      Copy Link
-                    </>
-                  )}
-
-                </button>
-
-              </div>
-
-              <button
-                type="button"
-                onClick={
-                  resetInvitationForm
-                }
-                className="mt-4 text-sm font-semibold text-green-800 underline-offset-4 hover:underline"
-              >
-                Generate another link
-              </button>
-
-            </div>
-
-          )}
-
-        </div>
-
-      </section>
 
       {/* STATISTICS */}
 
-      <div className="grid gap-5 md:grid-cols-3">
-
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl bg-white p-6 shadow-sm">
-
           <p className="text-sm font-semibold text-gray-500">
             Pending
           </p>
-
           <p className="mt-2 text-3xl font-bold text-yellow-600">
             {pendingCount}
           </p>
-
         </div>
 
         <div className="rounded-2xl bg-white p-6 shadow-sm">
-
           <p className="text-sm font-semibold text-gray-500">
             Published
           </p>
-
           <p className="mt-2 text-3xl font-bold text-green-600">
             {publishedCount}
           </p>
-
         </div>
 
         <div className="rounded-2xl bg-white p-6 shadow-sm">
+          <p className="text-sm font-semibold text-gray-500">
+            Featured
+          </p>
+          <p className="mt-2 text-3xl font-bold text-blue-600">
+            {featuredCount}
+          </p>
+        </div>
 
+        <div className="rounded-2xl bg-white p-6 shadow-sm">
           <p className="text-sm font-semibold text-gray-500">
             Rejected
           </p>
-
           <p className="mt-2 text-3xl font-bold text-red-600">
             {rejectedCount}
           </p>
-
         </div>
-
       </div>
 
       {/* REVIEW LIBRARY */}
 
       <section className="rounded-3xl bg-white p-6 shadow-sm md:p-8">
-
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-
           <div>
-
             <h2 className="text-2xl font-bold text-[#071A3D]">
               Review Library
             </h2>
@@ -780,74 +269,46 @@ export default function AdminReviewsPage() {
             <p className="mt-2 text-gray-500">
               Approve, reject, edit, feature or delete submitted reviews.
             </p>
-
           </div>
 
           {/* FILTERS */}
 
           <div className="flex flex-wrap gap-2">
-
-            {[
-              "All",
-              "Pending",
-              "Published",
-              "Rejected",
-            ].map(
-              (filter) => (
-
-                <button
-                  key={filter}
-                  type="button"
-                  onClick={() =>
-                    setActiveFilter(
-                      filter as
-                        | "All"
-                        | "Pending"
-                        | "Published"
-                        | "Rejected"
-                    )
-                  }
-                  className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                    activeFilter ===
-                    filter
-                      ? "bg-[#071A3D] text-white"
-                      : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  {filter}
-                </button>
-
-              )
-            )}
-
+            {(
+              ["All", "Pending", "Published", "Rejected"] as const
+            ).map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                onClick={() => setActiveFilter(filter)}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                  activeFilter === filter
+                    ? "bg-[#071A3D] text-white"
+                    : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                {filter}
+              </button>
+            ))}
           </div>
-
         </div>
 
         {/* LOADING */}
 
         {loading && (
-
           <div className="py-20 text-center">
-
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#071A3D]" />
 
             <p className="mt-4 text-gray-500">
               Loading reviews...
             </p>
-
           </div>
-
         )}
 
-        {/* EMPTY */}
+        {/* EMPTY STATE */}
 
-        {!loading &&
-          filteredReviews.length ===
-            0 && (
-
+        {!loading && filteredReviews.length === 0 && (
           <div className="mt-8 rounded-2xl border border-dashed border-gray-300 py-16 text-center">
-
             <MessageSquare
               size={42}
               className="mx-auto text-gray-400"
@@ -860,299 +321,196 @@ export default function AdminReviewsPage() {
             <p className="mt-2 text-sm text-gray-500">
               Submitted reviews will appear here.
             </p>
-
           </div>
-
         )}
 
         {/* REVIEWS */}
 
-        {!loading &&
-          filteredReviews.length >
-            0 && (
-
+        {!loading && filteredReviews.length > 0 && (
           <div className="mt-8 space-y-5">
+            {filteredReviews.map((item) => (
+              <article
+                key={item.id}
+                className="rounded-2xl border border-gray-200 p-6"
+              >
+                <div className="flex flex-col justify-between gap-6 xl:flex-row">
+                  {/* REVIEW DETAILS */}
 
-            {filteredReviews.map(
-              (item) => (
+                  <div className="flex-1">
+                    {/* STATUS BADGES */}
 
-                <article
-                  key={item.id}
-                  className="rounded-2xl border border-gray-200 p-6"
-                >
-
-                  <div className="flex flex-col justify-between gap-6 xl:flex-row">
-
-                    {/* REVIEW DETAILS */}
-
-                    <div className="flex-1">
-
-                      {/* BADGES */}
-
-                      <div className="mb-4 flex flex-wrap gap-2">
-
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
-                            item.status ===
-                            "Published"
-                              ? "bg-green-100 text-green-700"
-                              : item.status ===
-                                "Rejected"
+                    <div className="mb-4 flex flex-wrap gap-2">
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          item.status === "Published"
+                            ? "bg-green-100 text-green-700"
+                            : item.status === "Rejected"
                               ? "bg-red-100 text-red-700"
                               : "bg-yellow-100 text-yellow-700"
-                          }`}
-                        >
-                          {item.status}
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+
+                      {item.featured && (
+                        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
+                          Featured
                         </span>
-
-                        {item.featured && (
-
-                          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
-                            Featured
-                          </span>
-
-                        )}
-
-                      </div>
-
-                      {/* NAME */}
-
-                      <h3 className="text-xl font-bold text-[#071A3D]">
-                        {item.name}
-                      </h3>
-
-                      {/* ROLE */}
-
-                      {(item.role ||
-                        item.universityOrganisation) && (
-
-                        <p className="mt-1 text-sm text-gray-500">
-
-                          {item.role}
-
-                          {item.role &&
-                          item.universityOrganisation
-                            ? " • "
-                            : ""}
-
-                          {
-                            item.universityOrganisation
-                          }
-
-                        </p>
-
                       )}
-
-                      {/* DATE */}
-
-                      {(item.month ||
-                        item.year) && (
-
-                        <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-
-                          {item.month}{" "}
-                          {item.year || ""}
-
-                        </p>
-
-                      )}
-
-                      {/* STARS */}
-
-                      <div className="mt-4 flex items-center gap-1">
-
-                        {[1, 2, 3, 4, 5].map(
-                          (star) => (
-
-                            <Star
-                              key={star}
-                              size={18}
-                              fill={
-                                star <=
-                                item.rating
-                                  ? "currentColor"
-                                  : "none"
-                              }
-                              className={
-                                star <=
-                                item.rating
-                                  ? "text-yellow-500"
-                                  : "text-gray-300"
-                              }
-                            />
-
-                          )
-                        )}
-
-                        <span className="ml-2 text-sm font-semibold text-gray-500">
-                          {item.rating}/5
-                        </span>
-
-                      </div>
-
-                      {/* TESTIMONIAL */}
-
-                      <p className="mt-5 max-w-3xl leading-7 text-gray-600">
-                        “{item.review}”
-                      </p>
-
                     </div>
 
-                    {/* ACTIONS */}
+                    {/* NAME */}
 
-                    <div className="flex flex-wrap content-start gap-2 xl:max-w-sm xl:justify-end">
+                    <h3 className="text-xl font-bold text-[#071A3D]">
+                      {item.name}
+                    </h3>
 
-                      {/* APPROVE */}
+                    {/* ROLE AND ORGANISATION */}
 
-                      {item.status !==
-                        "Published" && (
+                    {(item.role || item.universityOrganisation) && (
+                      <p className="mt-1 text-sm text-gray-500">
+                        {item.role}
+                        {item.role && item.universityOrganisation
+                          ? " • "
+                          : ""}
+                        {item.universityOrganisation}
+                      </p>
+                    )}
 
-                        <button
-                          type="button"
-                          disabled={
-                            processingId ===
-                            item.id
+                    {/* DATE */}
+
+                    {(item.month || item.year) && (
+                      <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                        {item.month} {item.year || ""}
+                      </p>
+                    )}
+
+                    {/* RATING */}
+
+                    <div className="mt-4 flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          size={18}
+                          fill={
+                            star <= item.rating
+                              ? "currentColor"
+                              : "none"
                           }
-                          onClick={() =>
-                            changeStatus(
-                              item.id,
-                              "Published"
-                            )
+                          className={
+                            star <= item.rating
+                              ? "text-yellow-500"
+                              : "text-gray-300"
                           }
-                          className="flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
-                        >
-                          <Check
-                            size={17}
-                          />
-
-                          Approve
-                        </button>
-
-                      )}
-
-                      {/* REJECT */}
-
-                      {item.status !==
-                        "Rejected" && (
-
-                        <button
-                          type="button"
-                          disabled={
-                            processingId ===
-                            item.id
-                          }
-                          onClick={() =>
-                            changeStatus(
-                              item.id,
-                              "Rejected"
-                            )
-                          }
-                          className="flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-                        >
-                          <X
-                            size={17}
-                          />
-
-                          Reject
-                        </button>
-
-                      )}
-
-                      {/* FEATURE */}
-
-                      {item.status ===
-                        "Published" && (
-
-                        <button
-                          type="button"
-                          disabled={
-                            processingId ===
-                            item.id
-                          }
-                          onClick={() =>
-                            toggleFeatured(
-                              item.id,
-                              item.featured
-                            )
-                          }
-                          className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 ${
-                            item.featured
-                              ? "border-blue-200 bg-blue-50 text-blue-700"
-                              : "border-gray-200 text-gray-600 hover:bg-gray-50"
-                          }`}
-                        >
-                          <Star
-                            size={17}
-                            fill={
-                              item.featured
-                                ? "currentColor"
-                                : "none"
-                            }
-                          />
-
-                          {item.featured
-                            ? "Unfeature"
-                            : "Feature"}
-                        </button>
-
-                      )}
-
-                      {/* EDIT */}
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          router.push(
-                            `/admin/reviews/${item.id}/edit`
-                          )
-                        }
-                        className="flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-[#071A3D] transition hover:bg-gray-50"
-                      >
-                        <Edit
-                          size={17}
                         />
+                      ))}
 
-                        Edit
-                      </button>
+                      <span className="ml-2 text-sm font-semibold text-gray-500">
+                        {item.rating}/5
+                      </span>
+                    </div>
 
-                      {/* DELETE */}
+                    {/* TESTIMONIAL */}
 
+                    <p className="mt-5 max-w-3xl leading-7 text-gray-600">
+                      “{item.review}”
+                    </p>
+                  </div>
+
+                  {/* ACTIONS */}
+
+                  <div className="flex flex-wrap content-start gap-2 xl:max-w-sm xl:justify-end">
+                    {/* APPROVE */}
+
+                    {item.status !== "Published" && (
                       <button
                         type="button"
-                        disabled={
-                          processingId ===
-                          item.id
-                        }
+                        disabled={processingId === item.id}
                         onClick={() =>
-                          handleDelete(
-                            item.id,
-                            item.name
-                          )
+                          changeStatus(item.id, "Published")
+                        }
+                        className="flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
+                      >
+                        <Check size={17} />
+                        Approve
+                      </button>
+                    )}
+
+                    {/* REJECT */}
+
+                    {item.status !== "Rejected" && (
+                      <button
+                        type="button"
+                        disabled={processingId === item.id}
+                        onClick={() =>
+                          changeStatus(item.id, "Rejected")
                         }
                         className="flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                       >
-                        <Trash2
+                        <X size={17} />
+                        Reject
+                      </button>
+                    )}
+
+                    {/* FEATURE */}
+
+                    {item.status === "Published" && (
+                      <button
+                        type="button"
+                        disabled={processingId === item.id}
+                        onClick={() =>
+                          toggleFeatured(item.id, item.featured)
+                        }
+                        className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 ${
+                          item.featured
+                            ? "border-blue-200 bg-blue-50 text-blue-700"
+                            : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <Star
                           size={17}
+                          fill={
+                            item.featured ? "currentColor" : "none"
+                          }
                         />
 
-                        Delete
+                        {item.featured ? "Unfeature" : "Feature"}
                       </button>
+                    )}
 
-                    </div>
+                    {/* EDIT */}
 
+                    <button
+                      type="button"
+                      onClick={() =>
+                        router.push(`/admin/reviews/${item.id}/edit`)
+                      }
+                      className="flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-[#071A3D] transition hover:bg-gray-50"
+                    >
+                      <Edit size={17} />
+                      Edit
+                    </button>
+
+                    {/* DELETE */}
+
+                    <button
+                      type="button"
+                      disabled={processingId === item.id}
+                      onClick={() =>
+                        handleDelete(item.id, item.name)
+                      }
+                      className="flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <Trash2 size={17} />
+                      Delete
+                    </button>
                   </div>
-
-                </article>
-
-              )
-            )}
-
+                </div>
+              </article>
+            ))}
           </div>
-
         )}
-
       </section>
-
     </div>
   );
 }
