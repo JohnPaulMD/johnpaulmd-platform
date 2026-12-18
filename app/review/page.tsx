@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -14,6 +15,8 @@ import {
   getPublishedReviews,
   PublishedReview,
 } from "@/services/reviews/getPublishedReviews";
+
+import ReviewSubmissionForm from "@/components/reviews/ReviewSubmissionForm";
 
 export default function ReviewPage() {
   const [
@@ -254,6 +257,12 @@ export default function ReviewPage() {
 
         </div>
 
+      </section>
+
+      {/* PUBLIC REVIEW SUBMISSION */}
+
+      <section className="bg-[#071A3D]">
+        <ReviewSubmissionForm />
       </section>
 
     </main>
