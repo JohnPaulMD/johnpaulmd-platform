@@ -32,6 +32,90 @@ const defaultValues: ContactSettingsData = {
   whatsappButtonText: "",
 };
 
+type FieldProps = {
+  label: string;
+  name: keyof ContactSettingsData;
+  placeholder: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  type?: string;
+  hint?: string;
+};
+
+function Field({
+  label,
+  name,
+  placeholder,
+  value,
+  onChange,
+  type = "text",
+  hint,
+}: FieldProps) {
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="mb-2 block text-sm font-semibold text-gray-800"
+      >
+        {label}
+      </label>
+
+      <input
+        id={name}
+        type={type}
+        name={name}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-[#071A3D] focus:ring-2 focus:ring-[#071A3D]/10"
+      />
+
+      {hint && (
+        <p className="mt-1 text-xs text-gray-500">{hint}</p>
+      )}
+    </div>
+  );
+}
+
+type TextAreaFieldProps = {
+  label: string;
+  name: keyof ContactSettingsData;
+  placeholder: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  rows?: number;
+};
+
+function TextAreaField({
+  label,
+  name,
+  placeholder,
+  value,
+  onChange,
+  rows = 3,
+}: TextAreaFieldProps) {
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="mb-2 block text-sm font-semibold text-gray-800"
+      >
+        {label}
+      </label>
+
+      <textarea
+        id={name}
+        name={name}
+        rows={rows}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-[#071A3D] focus:ring-2 focus:ring-[#071A3D]/10"
+      />
+    </div>
+  );
+}
+
 export default function ContactSettings() {
   const [settings, setSettings] =
     useState<ContactSettingsData>(defaultValues);
@@ -57,18 +141,18 @@ export default function ContactSettings() {
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
+    const { name, value } = e.target;
+
     setSettings((previous) => ({
       ...previous,
-      [e.target.name]: e.target.value,
+      [name]: value,
     }));
   }
 
   async function handleSave() {
     try {
       setSaving(true);
-
       await saveContactSettings(settings);
-
       alert("Contact settings saved successfully.");
     } catch (error) {
       console.error(error);
@@ -76,78 +160,6 @@ export default function ContactSettings() {
     } finally {
       setSaving(false);
     }
-  }
-
-  function Field({
-    label,
-    name,
-    placeholder,
-    type = "text",
-    hint,
-  }: {
-    label: string;
-    name: keyof ContactSettingsData;
-    placeholder: string;
-    type?: string;
-    hint?: string;
-  }) {
-    return (
-      <div>
-        <label
-          htmlFor={name}
-          className="mb-2 block text-sm font-semibold text-gray-800"
-        >
-          {label}
-        </label>
-
-        <input
-          id={name}
-          type={type}
-          name={name}
-          value={settings[name]}
-          onChange={handleChange}
-          placeholder={placeholder}
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-[#071A3D] focus:ring-2 focus:ring-[#071A3D]/10"
-        />
-
-        {hint && (
-          <p className="mt-1 text-xs text-gray-500">{hint}</p>
-        )}
-      </div>
-    );
-  }
-
-  function TextAreaField({
-    label,
-    name,
-    placeholder,
-    rows = 3,
-  }: {
-    label: string;
-    name: keyof ContactSettingsData;
-    placeholder: string;
-    rows?: number;
-  }) {
-    return (
-      <div>
-        <label
-          htmlFor={name}
-          className="mb-2 block text-sm font-semibold text-gray-800"
-        >
-          {label}
-        </label>
-
-        <textarea
-          id={name}
-          name={name}
-          rows={rows}
-          value={settings[name]}
-          onChange={handleChange}
-          placeholder={placeholder}
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-[#071A3D] focus:ring-2 focus:ring-[#071A3D]/10"
-        />
-      </div>
-    );
   }
 
   if (loading) {
@@ -180,41 +192,27 @@ export default function ContactSettings() {
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
-          <Field
-            label="Email Address"
-            name="email"
-            type="email"
-            placeholder="e.g. contact@manusdei.com.ng"
-          />
+          <Field label="Email Address" name="email"
+            type="email" placeholder="e.g. contact@manusdei.com.ng"
+            value={settings.email} onChange={handleChange} />
 
-          <Field
-            label="Phone Number"
-            name="phone"
-            type="tel"
-            placeholder="e.g. +234 801 234 5678"
-          />
+          <Field label="Phone Number" name="phone"
+            type="tel" placeholder="e.g. +234 801 234 5678"
+            value={settings.phone} onChange={handleChange} />
 
-          <Field
-            label="WhatsApp Number"
-            name="whatsapp"
-            type="tel"
-            placeholder="e.g. +234 801 234 5678"
-            hint="Enter the number with country code. Do not include spaces in the actual wa.me link."
-          />
+          <Field label="WhatsApp Number" name="whatsapp"
+            type="tel" placeholder="e.g. +234 801 234 5678"
+            hint="Include your country code."
+            value={settings.whatsapp} onChange={handleChange} />
 
-          <Field
-            label="Business Hours"
-            name="businessHours"
+          <Field label="Business Hours" name="businessHours"
             placeholder="e.g. Monday – Friday, 9 AM – 5 PM"
-          />
+            value={settings.businessHours} onChange={handleChange} />
         </div>
 
-        <TextAreaField
-          label="Office Address"
-          name="address"
+        <TextAreaField label="Office Address" name="address"
           placeholder="Enter your business or office address"
-          rows={3}
-        />
+          rows={3} value={settings.address} onChange={handleChange} />
       </section>
 
       {/* SOCIAL MEDIA */}
@@ -224,29 +222,22 @@ export default function ContactSettings() {
             Social Media Profiles
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Enter the full URL of each profile. Empty fields will not appear
-            on the public page.
+            Enter the full URL of each profile.
           </p>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
-          <Field
-            label="LinkedIn Profile URL"
-            name="linkedin"
+          <Field label="LinkedIn Profile URL" name="linkedin"
             placeholder="https://www.linkedin.com/in/your-profile"
-          />
+            value={settings.linkedin} onChange={handleChange} />
 
-          <Field
-            label="GitHub Profile URL"
-            name="github"
+          <Field label="GitHub Profile URL" name="github"
             placeholder="https://github.com/your-username"
-          />
+            value={settings.github} onChange={handleChange} />
 
-          <Field
-            label="X (Twitter) Profile URL"
-            name="twitter"
+          <Field label="X (Twitter) Profile URL" name="twitter"
             placeholder="https://x.com/your-username"
-          />
+            value={settings.twitter} onChange={handleChange} />
         </div>
       </section>
 
@@ -261,18 +252,13 @@ export default function ContactSettings() {
           </p>
         </div>
 
-        <Field
-          label="Main Page Title"
-          name="title"
+        <Field label="Main Page Title" name="title"
           placeholder="e.g. Contact Manus Dei Solutions"
-        />
+          value={settings.title} onChange={handleChange} />
 
-        <TextAreaField
-          label="Page Subtitle"
-          name="subtitle"
-          placeholder="Write the introductory sentence displayed below the title"
-          rows={2}
-        />
+        <TextAreaField label="Page Subtitle" name="subtitle"
+          placeholder="Write the introductory sentence"
+          rows={2} value={settings.subtitle} onChange={handleChange} />
       </section>
 
       {/* COLLABORATION CARD */}
@@ -282,23 +268,19 @@ export default function ContactSettings() {
             Collaboration Section
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Manage the dark collaboration card on the right side of the public
-            Contact page.
+            Manage the dark collaboration card on the public Contact page.
           </p>
         </div>
 
-        <Field
-          label="Collaboration Heading"
-          name="collaborationTitle"
+        <Field label="Collaboration Heading" name="collaborationTitle"
           placeholder="e.g. Let's Work Together"
-        />
+          value={settings.collaborationTitle} onChange={handleChange} />
 
-        <TextAreaField
-          label="Collaboration Description"
+        <TextAreaField label="Collaboration Description"
           name="collaborationDescription"
           placeholder="Write the description visitors will see..."
-          rows={6}
-        />
+          rows={6} value={settings.collaborationDescription}
+          onChange={handleChange} />
       </section>
 
       {/* BUTTON LABELS */}
@@ -313,17 +295,13 @@ export default function ContactSettings() {
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
-          <Field
-            label="Email Button Text"
-            name="emailButtonText"
+          <Field label="Email Button Text" name="emailButtonText"
             placeholder="e.g. Email Us"
-          />
+            value={settings.emailButtonText} onChange={handleChange} />
 
-          <Field
-            label="WhatsApp Button Text"
-            name="whatsappButtonText"
+          <Field label="WhatsApp Button Text" name="whatsappButtonText"
             placeholder="e.g. Chat on WhatsApp"
-          />
+            value={settings.whatsappButtonText} onChange={handleChange} />
         </div>
       </section>
 
@@ -338,6 +316,7 @@ export default function ContactSettings() {
           {saving ? "Saving..." : "Save Contact Settings"}
         </button>
       </div>
+
     </div>
   );
 }
