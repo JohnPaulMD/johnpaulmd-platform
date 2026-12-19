@@ -1,3 +1,4 @@
+
 import type { MetadataRoute } from "next";
 
 import {
@@ -9,9 +10,8 @@ import {
 
 import { db } from "@/lib/firebase";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://johnpaulozoigbo.com";
+// Official production domain
+const siteUrl = "https://manusdei.com.ng";
 
 interface SitemapRecord {
   slug?: string;
@@ -26,35 +26,20 @@ async function getPublishedSlugs(
   collectionName: string
 ): Promise<string[]> {
   try {
-    const publishedQuery =
-      query(
-        collection(
-          db,
-          collectionName
-        ),
+    const publishedQuery = query(
+      collection(db, collectionName),
+      where("publishStatus", "==", "Published")
+    );
 
-        where(
-          "publishStatus",
-          "==",
-          "Published"
-        )
-      );
-
-    const snapshot =
-      await getDocs(
-        publishedQuery
-      );
+    const snapshot = await getDocs(publishedQuery);
 
     return snapshot.docs
       .map((document) => {
-        const data =
-          document.data() as SitemapRecord;
-
+        const data = document.data() as SitemapRecord;
         return data.slug || "";
       })
       .filter(
-        (slug): slug is string =>
-          Boolean(slug)
+        (slug): slug is string => Boolean(slug)
       );
   } catch (error) {
     console.error(
@@ -75,137 +60,95 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     researchSlugs,
     dashboardSlugs,
     innovationSlugs,
-  ] =
-    await Promise.all([
-      getPublishedSlugs(
-        "research"
-      ),
-
-      getPublishedSlugs(
-        "dashboards"
-      ),
-
-      getPublishedSlugs(
-        "innovations"
-      ),
-    ]);
+  ] = await Promise.all([
+    getPublishedSlugs("research"),
+    getPublishedSlugs("dashboards"),
+    getPublishedSlugs("innovations"),
+  ]);
 
   /* ================================= */
   /* STATIC PUBLIC PAGES */
   /* ================================= */
 
-  const staticPages: MetadataRoute.Sitemap =
-    [
-      {
-        url: siteUrl,
-        changeFrequency:
-          "weekly",
-        priority: 1,
-      },
-
-      {
-        url: `${siteUrl}/about`,
-        changeFrequency:
-          "monthly",
-        priority: 0.8,
-      },
-
-      {
-        url: `${siteUrl}/research`,
-        changeFrequency:
-          "weekly",
-        priority: 0.9,
-      },
-
-      {
-        url: `${siteUrl}/dashboards`,
-        changeFrequency:
-          "weekly",
-        priority: 0.9,
-      },
-
-      {
-        url: `${siteUrl}/innovation`,
-        changeFrequency:
-          "weekly",
-        priority: 0.9,
-      },
-
-      {
-        url: `${siteUrl}/cv`,
-        changeFrequency:
-          "monthly",
-        priority: 0.8,
-      },
-
-      {
-        url: `${siteUrl}/contact`,
-        changeFrequency:
-          "monthly",
-        priority: 0.7,
-      },
-
-      {
-        url: `${siteUrl}/review`,
-        changeFrequency:
-          "monthly",
-        priority: 0.6,
-      },
-    ];
+  const staticPages: MetadataRoute.Sitemap = [
+    {
+      url: siteUrl,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${siteUrl}/about`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/research`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/dashboards`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/innovation`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/cv`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/contact`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${siteUrl}/review`,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+  ];
 
   /* ================================= */
   /* RESEARCH PAGES */
-  /* ================================= */
+/* ================================= */
 
   const researchPages: MetadataRoute.Sitemap =
-    researchSlugs.map(
-      (slug) => ({
-        url: `${siteUrl}/research/${encodeURIComponent(
-          slug
-        )}`,
-
-        changeFrequency:
-          "monthly",
-
-        priority: 0.8,
-      })
-    );
+    researchSlugs.map((slug) => ({
+      url: `${siteUrl}/research/${encodeURIComponent(slug)}`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    }));
 
   /* ================================= */
   /* DASHBOARD PAGES */
-  /* ================================= */
+/* ================================= */
 
   const dashboardPages: MetadataRoute.Sitemap =
-    dashboardSlugs.map(
-      (slug) => ({
-        url: `${siteUrl}/dashboards/${encodeURIComponent(
-          slug
-        )}`,
-
-        changeFrequency:
-          "monthly",
-
-        priority: 0.8,
-      })
-    );
+    dashboardSlugs.map((slug) => ({
+      url: `${siteUrl}/dashboards/${encodeURIComponent(slug)}`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    }));
 
   /* ================================= */
   /* INNOVATION PAGES */
-  /* ================================= */
+/* ================================= */
 
   const innovationPages: MetadataRoute.Sitemap =
-    innovationSlugs.map(
-      (slug) => ({
-        url: `${siteUrl}/innovation/${encodeURIComponent(
-          slug
-        )}`,
+    innovationSlugs.map((slug) => ({
+      url: `${siteUrl}/innovation/${encodeURIComponent(slug)}`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    }));
 
-        changeFrequency:
-          "monthly",
-
-        priority: 0.8,
-      })
-    );
+  /* ================================= */
+  /* RETURN ALL SITEMAP URLS */
+/* ================================= */
 
   return [
     ...staticPages,
