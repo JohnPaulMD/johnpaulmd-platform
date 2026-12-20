@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 
 import HeroSection from "@/components/home/HeroSection";
@@ -11,6 +12,10 @@ export const metadata: Metadata = {
 
   description:
     "Official portfolio of JohnPaul Ozoigbo, featuring data analytics dashboards, biomedical and health sciences research, innovation projects and professional services through Manus Dei Solutions.",
+
+  alternates: {
+    canonical: "/",
+  },
 
   keywords: [
     "JohnPaul Ozoigbo",
@@ -33,6 +38,8 @@ export const metadata: Metadata = {
       "Explore data analytics dashboards, biomedical research, innovation projects and professional work by JohnPaul Ozoigbo.",
 
     type: "website",
+
+    url: "/",
   },
 
   twitter: {
@@ -50,13 +57,9 @@ export default function Home() {
   return (
     <>
       <HeroSection />
-
       <ServicesSection />
-
       <FeaturedDashboards />
-
       <FeaturedResearch />
-
       <ClientReviews />
     </>
   );

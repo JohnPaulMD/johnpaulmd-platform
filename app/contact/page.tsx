@@ -23,30 +23,47 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: "Contact | JohnPaul Ozoigbo & Manus Dei Solutions",
+
   description:
-    "Contact JohnPaul Ozoigbo and Manus Dei Solutions for data analytics, statistical analysis, research support, dashboard development, academic consulting and innovative data solutions.",
+    "Contact JohnPaul Ozoigbo and Manus Dei Solutions for data analytics services, statistical analysis, biomedical research support, Power BI dashboards, academic collaboration and digital innovation solutions.",
+
+  alternates: {
+    canonical: "/contact",
+  },
+
   keywords: [
     "Contact JohnPaul Ozoigbo",
-    "Manus Dei Solutions",
-    "Data Analytics Services",
-    "Statistical Analysis",
-    "Research Support",
-    "Dashboard Development",
-    "Academic Consulting",
-    "Data Analyst Nigeria",
+    "Manus Dei Solutions Contact",
+    "Hire Data Analyst Nigeria",
+    "Data Analytics Services Nigeria",
+    "Statistical Analysis Services",
+    "Biomedical Research Support",
+    "Research Collaboration",
+    "Power BI Dashboard Development",
+    "Academic Research Support",
+    "Data Visualization Services",
+    "Professional Enquiries",
   ],
+
   openGraph: {
-    title: "Contact | JohnPaul Ozoigbo",
+    title: "Contact JohnPaul Ozoigbo | Manus Dei Solutions",
+
     description:
-      "Get in touch with JohnPaul Ozoigbo and Manus Dei Solutions for research, data analytics, statistical analysis and dashboard development.",
+      "Get in touch for data analytics, statistical analysis, research collaboration, dashboard development and professional services.",
+
+    url: "/contact",
+
     type: "website",
   },
+
   twitter: {
     card: "summary_large_image",
-    title: "Contact | JohnPaul Ozoigbo",
+
+    title: "Contact JohnPaul Ozoigbo | Manus Dei Solutions",
+
     description:
-      "Get in touch with JohnPaul Ozoigbo and Manus Dei Solutions for research, data analytics, statistical analysis and dashboard development.",
+      "Get in touch for data analytics, statistical analysis, research collaboration and dashboard development.",
   },
 };
 

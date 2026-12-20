@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -8,15 +9,22 @@ export const metadata: Metadata = {
   description:
     "Learn about JohnPaul Ozoigbo, his journey in data analytics, biomedical and health sciences research, dentistry and digital innovation through Manus Dei Solutions.",
 
+  alternates: {
+    canonical: "/about",
+  },
+
   keywords: [
     "JohnPaul Ozoigbo",
     "About JohnPaul Ozoigbo",
     "Manus Dei Solutions",
-    "Data Analyst",
+    "Data Analyst Nigeria",
+    "Data Analytics Professional",
     "Biomedical Researcher",
     "Health Sciences Research",
+    "Medical Research",
     "Dental Student",
     "Digital Innovation",
+    "Research and Data Analytics",
     "Nigeria",
   ],
 
@@ -25,6 +33,8 @@ export const metadata: Metadata = {
 
     description:
       "Learn about JohnPaul Ozoigbo and his work across data analytics, biomedical research, dentistry and digital innovation.",
+
+    url: "/about",
 
     type: "website",
   },

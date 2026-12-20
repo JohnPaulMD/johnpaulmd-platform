@@ -1,27 +1,39 @@
+
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Dashboards",
+  title: "Data Analytics Dashboards & Data Visualization",
 
   description:
-    "Explore interactive data analytics dashboards and visualization projects by JohnPaul Ozoigbo, featuring business intelligence, data analysis and practical data-driven insights.",
+    "Explore interactive data analytics dashboards, Power BI projects, business intelligence solutions and data visualization projects by JohnPaul Ozoigbo through Manus Dei Solutions.",
+
+  alternates: {
+    canonical: "/dashboards",
+  },
 
   keywords: [
-    "JohnPaul Ozoigbo dashboards",
+    "JohnPaul Ozoigbo",
+    "Manus Dei Solutions",
     "Data Analytics Dashboards",
     "Interactive Dashboards",
     "Data Visualization",
     "Business Intelligence",
-    "Data Analysis",
+    "Power BI Dashboards",
+    "Data Analysis Projects",
     "Dashboard Development",
-    "Manus Dei Solutions",
+    "Data Analytics Nigeria",
+    "Business Data Analytics",
+    "Data Reporting",
+    "Data-Driven Insights",
   ],
 
   openGraph: {
-    title: "Dashboards | JohnPaul Ozoigbo",
+    title: "Data Analytics Dashboards | JohnPaul Ozoigbo",
 
     description:
-      "Explore interactive data analytics, visualization and business intelligence dashboard projects by JohnPaul Ozoigbo.",
+      "Explore interactive data analytics dashboards, Power BI projects, business intelligence and data visualization projects by JohnPaul Ozoigbo.",
+
+    url: "/dashboards",
 
     type: "website",
   },
@@ -29,10 +41,10 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
 
-    title: "Dashboards | JohnPaul Ozoigbo",
+    title: "Data Analytics Dashboards | JohnPaul Ozoigbo",
 
     description:
-      "Explore interactive data analytics, visualization and business intelligence dashboard projects by JohnPaul Ozoigbo.",
+      "Explore interactive data analytics dashboards, business intelligence and data visualization projects by JohnPaul Ozoigbo.",
   },
 };
 
